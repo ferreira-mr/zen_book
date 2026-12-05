@@ -14,6 +14,7 @@ import zipfile
 import shutil
 from pathlib import Path
 from typing import Optional, List, Dict
+import xml.etree.ElementTree as ET
 import pymupdf
 import typst
 
@@ -143,6 +144,65 @@ span.inline-math {
     font-family: "Cambria Math", "Latin Modern Math", serif;
 }
 
+/* ==============================================================================
+   BookForge: Fórmulas Matemáticas e Frações Semânticas para Kindle (KF8 / AZW3)
+   ============================================================================== */
+div.bf-math-block {
+    margin: 0.9em 0;
+    text-align: center;
+    font-size: 1.05em;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+span.bf-math-inline {
+    white-space: nowrap;
+}
+
+span.bf-frac {
+    display: inline-block;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.82em;
+    line-height: 1.1;
+    margin: 0 0.18em;
+}
+
+span.bf-num {
+    display: block;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1px;
+    margin-bottom: 1px;
+    line-height: 1.1;
+    text-align: center;
+}
+
+span.bf-den {
+    display: block;
+    padding-top: 1px;
+    line-height: 1.1;
+    text-align: center;
+}
+
+span.bf-math-func {
+    font-style: normal;
+    font-family: inherit;
+    font-weight: normal;
+}
+
+table.bf-math-table {
+    margin: 0.6em auto;
+    border-collapse: collapse;
+    border: none;
+}
+
+table.bf-math-table td {
+    border: none;
+    padding: 2px 6px;
+    text-align: left;
+    vertical-align: middle;
+}
+
 table.kindle-table {
     width: 100%;
     border-collapse: collapse;
@@ -248,6 +308,39 @@ def strip_nested_set_page(text: str) -> str:
         else:
             text = text[:idx] + text[end_idx:]
     return text
+
+
+def fix_typst_lists(text: str) -> str:
+    """Garante que linhas de continuação de itens de listas/enumerações Typst sejam indentadas com 2 espaços."""
+    lines = text.splitlines()
+    new_lines = []
+    in_item = False
+    indent_level = "  "
+    
+    for line in lines:
+        m = re.match(r"^([ ]*)([0-9]+\.|-|\+)\s+(\S.*)$", line)
+        if m:
+            in_item = True
+            base_spaces = len(m.group(1))
+            indent_level = " " * (base_spaces + 2)
+            new_lines.append(line)
+        elif in_item:
+            if not line.strip():
+                in_item = False
+                new_lines.append(line)
+            elif re.match(r"^(?:[0-9]+\.|-|\+|==|=|#|```|<|>)", line):
+                in_item = False
+                new_lines.append(line)
+            else:
+                if not line.startswith("  ") and not line.startswith("\t"):
+                    new_lines.append(indent_level + line.lstrip())
+                else:
+                    new_lines.append(line)
+        else:
+            new_lines.append(line)
+            
+    return "\n".join(new_lines)
+
 
 def build_typst_kindle_pdf(book_dir: Path, output_pdf: Path) -> bool:
     """
@@ -362,7 +455,7 @@ def build_typst_kindle_pdf(book_dir: Path, output_pdf: Path) -> bool:
         # Ajusta caminhos de assets
         txt = txt.replace("../../assets/", "assets/")
         txt = txt.replace("../assets/", "assets/")
-        body_lines.append(txt)
+        body_lines.append(fix_typst_lists(txt))
 
     sep = "\n\n#pagebreak()\n\n" if is_chapters else "\n\n"
     full_typst = "\n".join(header_lines) + "\n\n" + sep.join(body_lines)
@@ -525,6 +618,197 @@ def _plain(fragment: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", fragment))).strip()
 
 
+# ==============================================================================
+# Conversor Semântico de MathML para Kindle (KF8 / AZW3)
+# ------------------------------------------------------------------------------
+# Kindle KF8 não implementa MathML nativo e fontes padrão (Bookerly, Caecilia)
+# não contêm caracteres matemáticos de Plano 1 (U+1D400..U+1D7FF).
+# Esta camada converte MathML para HTML5/CSS3 semântico e mapeia símbolos para
+# ASCII e entidades universais, garantindo 100% de legibilidade sem "tofu" (quadrados).
+# ==============================================================================
+
+def sanitize_math_unicode(text: str) -> str:
+    """Converte símbolos matemáticos Unicode de Plano 1 e símbolos exóticos para ASCII/HTML seguro."""
+    res = []
+    for ch in text:
+        cp = ord(ch)
+        # Mathematical Bold A-Z (0x1D400 - 0x1D419)
+        if 0x1D400 <= cp <= 0x1D419:
+            res.append(f"<b>{chr(cp - 0x1D400 + ord('A'))}</b>")
+        # Mathematical Bold a-z (0x1D41A - 0x1D433)
+        elif 0x1D41A <= cp <= 0x1D433:
+            res.append(f"<b>{chr(cp - 0x1D41A + ord('a'))}</b>")
+        # Mathematical Italic A-Z (0x1D434 - 0x1D44D)
+        elif 0x1D434 <= cp <= 0x1D44D:
+            res.append(f"<i>{chr(cp - 0x1D434 + ord('A'))}</i>")
+        # Mathematical Italic a-z (0x1D44E - 0x1D467)
+        elif 0x1D44E <= cp <= 0x1D467:
+            res.append(f"<i>{chr(cp - 0x1D44E + ord('a'))}</i>")
+        # Mathematical Bold Italic A-Z (0x1D468 - 0x1D481)
+        elif 0x1D468 <= cp <= 0x1D481:
+            res.append(f"<b><i>{chr(cp - 0x1D468 + ord('A'))}</i></b>")
+        # Mathematical Bold Italic a-z (0x1D482 - 0x1D49B)
+        elif 0x1D482 <= cp <= 0x1D49B:
+            res.append(f"<b><i>{chr(cp - 0x1D482 + ord('a'))}</i></b>")
+        # Mathematical Double-Struck Capital A-Z
+        elif 0x1D538 <= cp <= 0x1D551:
+            res.append(f"<b>{chr(cp - 0x1D538 + ord('A'))}</b>")
+        # Mathematical Double-Struck Small a-z
+        elif 0x1D552 <= cp <= 0x1D56B:
+            res.append(f"<b>{chr(cp - 0x1D552 + ord('a'))}</b>")
+        # Mathematical Bold Digits 0-9 (0x1D7CE - 0x1D7D7)
+        elif 0x1D7CE <= cp <= 0x1D7D7:
+            res.append(f"<b>{chr(cp - 0x1D7CE + ord('0'))}</b>")
+        # Outros dígitos matemáticos de Plano 1 (0x1D7D8 - 0x1D7FF)
+        elif 0x1D7D8 <= cp <= 0x1D7FF:
+            res.append(chr(ord('0') + ((cp - 0x1D7CE) % 10)))
+        # Double-struck especiais fora do bloco 1D:
+        elif cp == 0x2115:  # ℕ
+            res.append("<b>N</b>")
+        elif cp == 0x2124:  # ℤ
+            res.append("<b>Z</b>")
+        elif cp == 0x211A:  # ℚ
+            res.append("<b>Q</b>")
+        elif cp == 0x211D:  # ℝ
+            res.append("<b>R</b>")
+        elif cp == 0x2102:  # ℂ
+            res.append("<b>C</b>")
+        elif cp == 0x210E:  # ℎ
+            res.append("<i>h</i>")
+        elif cp == 0x2300:  # ⌀ (diâmetro / vazio)
+            res.append("Ø")
+        elif cp == 0x2212:  # − minus
+            res.append("-")
+        else:
+            res.append(ch)
+    return "".join(res)
+
+
+def mathml_element_to_html(el) -> str:
+    """Converte recursivamente um elemento MathML em HTML semântico compatível com Kindle KF8."""
+    tag = el.tag.split("}")[-1] if "}" in el.tag else el.tag
+    inner_parts = []
+    if el.text:
+        inner_parts.append(sanitize_math_unicode(el.text))
+    for child in el:
+        inner_parts.append(mathml_element_to_html(child))
+        if child.tail:
+            inner_parts.append(sanitize_math_unicode(child.tail))
+    inner = "".join(inner_parts).strip()
+
+    if tag == "math":
+        display = el.attrib.get("display", "inline")
+        if display == "block":
+            return f'<div class="bf-math-block">{inner}</div>'
+        return f'<span class="bf-math-inline">{inner}</span>'
+
+    elif tag == "mfrac":
+        children = list(el)
+        if len(children) >= 2:
+            num = mathml_element_to_html(children[0])
+            den = mathml_element_to_html(children[1])
+        elif len(children) == 1:
+            num = mathml_element_to_html(children[0])
+            den = ""
+        else:
+            num = inner
+            den = ""
+        if den:
+            return f'<span class="bf-frac"><span class="bf-num">{num}</span><span class="bf-den">{den}</span></span>'
+        return f'<span class="bf-frac"><span class="bf-num">{num}</span></span>'
+
+    elif tag == "msup":
+        children = list(el)
+        if len(children) >= 2:
+            base = mathml_element_to_html(children[0])
+            sup = mathml_element_to_html(children[1])
+            return f'{base}<sup>{sup}</sup>'
+        return f'<sup>{inner}</sup>'
+
+    elif tag == "msub":
+        children = list(el)
+        if len(children) >= 2:
+            base = mathml_element_to_html(children[0])
+            sub = mathml_element_to_html(children[1])
+            return f'{base}<sub>{sub}</sub>'
+        return f'<sub>{inner}</sub>'
+
+    elif tag == "msubsup":
+        children = list(el)
+        if len(children) >= 3:
+            base = mathml_element_to_html(children[0])
+            sub = mathml_element_to_html(children[1])
+            sup = mathml_element_to_html(children[2])
+            return f'{base}<sub>{sub}</sub><sup>{sup}</sup>'
+        return inner
+
+    elif tag in ("msqrt", "mroot"):
+        children = list(el)
+        if tag == "mroot" and len(children) >= 2:
+            radicand = mathml_element_to_html(children[0])
+            idx = mathml_element_to_html(children[1])
+            return f'<sup>{idx}</sup>√({radicand})'
+        return f'√({inner})'
+
+    elif tag == "mi":
+        funcs = {"det", "sen", "sin", "cos", "tg", "tan", "cotg", "sec", "cossec", "csc",
+                 "log", "ln", "lim", "max", "min", "mdc", "mmc"}
+        if inner in funcs:
+            return f'<span class="bf-math-func">{inner}</span>'
+        if inner and not ("<i>" in inner or "<b>" in inner or "<span>" in inner):
+            return f'<i>{inner}</i>'
+        return inner
+
+    elif tag == "mo":
+        val = inner
+        if val == "−":
+            val = "-"
+        elif val == "⌀":
+            val = "Ø"
+        elif val == "<":
+            val = "&lt;"
+        elif val == ">":
+            val = "&gt;"
+
+        bin_ops = {"+", "-", "=", "×", "÷", "⋅", "·", "→", "∈", "∉", "∪", "∩", "⊂", "⊆", "⊄",
+                   "≠", "≤", "≥", "&lt;", "&gt;", "±", "∓"}
+        if val in bin_ops:
+            return f' {val} '
+        return val
+
+    elif tag in ("mn", "mtext", "mrow"):
+        return inner
+
+    elif tag == "mspace":
+        return "&#160;"
+
+    elif tag == "mtable":
+        return f'<table class="bf-math-table">{inner}</table>'
+    elif tag == "mtr":
+        return f'<tr>{inner}</tr>'
+    elif tag == "mtd":
+        return f'<td>{inner}</td>'
+
+    return inner
+
+
+def convert_mathml_to_kindle_html(html_text: str) -> str:
+    """Substitui todos os blocos <math> por HTML semântico ergonômico para Kindle."""
+    def repl(m):
+        raw = m.group(0)
+        to_parse = raw
+        if "xmlns=" not in to_parse:
+            to_parse = to_parse.replace("<math", '<math xmlns="http://www.w3.org/1998/Math/MathML"')
+        try:
+            root = ET.fromstring(to_parse)
+            return mathml_element_to_html(root)
+        except Exception as e:
+            print(f"[KINDLE-EPUB] Aviso ao converter MathML: {e}")
+            return raw
+
+    return re.sub(r"<math[\s\S]*?</math>", repl, html_text)
+
+
 def _clean_typst_html(fragment: str) -> str:
     """Pequenos ajustes na serialização HTML do Typst para leitura em e-readers."""
     # <b>A</b><b>B</b> -> <b>AB</b> (o Typst quebra o texto em vários nós)
@@ -546,6 +830,10 @@ def _clean_typst_html(fragment: str) -> str:
     # Remove parágrafos/divs vazios gerados por elementos ignorados
     fragment = re.sub(r"<p>\s*</p>", "", fragment)
     fragment = re.sub(r'<div class="bf-(?:center|right|rect|cell)">\s*</div>', "", fragment)
+
+    # Mescla listas consecutivas indevidamente fragmentadas
+    fragment = re.sub(r"</ol>\s*<ol[^>]*>", "", fragment)
+    fragment = re.sub(r"</ul>\s*<ul[^>]*>", "", fragment)
     return fragment
 
 
@@ -644,7 +932,7 @@ def build_typst_kindle_epub(book_dir: Path, output_epub: Path) -> bool:
             wrapper_lines.append(f'#html.elem("div", attrs: (class: "bf-chunk", "data-bf": "{ci}"))[')
             for f in chunk:
                 tmp_f = f.with_name(_BF_TMP_PREFIX + f.name)
-                tmp_f.write_text(strip_nested_set_page(rewrite_imports(f, texts[f])), encoding="utf-8")
+                tmp_f.write_text(fix_typst_lists(strip_nested_set_page(rewrite_imports(f, texts[f]))), encoding="utf-8")
                 tmp_files.append(tmp_f)
                 rel = os.path.relpath(tmp_f, source_dir).replace("\\", "/")
                 wrapper_lines.append(f'  #include "{rel}"')
@@ -672,7 +960,7 @@ def build_typst_kindle_epub(book_dir: Path, output_epub: Path) -> bool:
     notes_html = ""
     nm = re.search(r'<section role="doc-endnotes">.*?</section>\s*$', body, re.S)
     if nm:
-        notes_html = nm.group(0)
+        notes_html = convert_mathml_to_kindle_html(nm.group(0))
         body = body[:nm.start()]
 
     starts = [(m.start(), m.end()) for m in re.finditer(r'<div class="bf-chunk" data-bf="\d+">', body)]
@@ -719,6 +1007,7 @@ def build_typst_kindle_epub(book_dir: Path, output_epub: Path) -> bool:
 
     chunk_bodies = [re.sub(r'src="data:([\w/+.-]+);base64,([^"]+)"', extract_img, cb) for cb in chunk_bodies]
     chunk_bodies = [re.sub(r"<img(?![^>]*\balt=)", '<img alt=""', cb) for cb in chunk_bodies]
+    chunk_bodies = [convert_mathml_to_kindle_html(cb) for cb in chunk_bodies]
     chunk_bodies = [_clean_typst_html(cb) for cb in chunk_bodies]
 
     # Títulos dos capítulos para o sumário

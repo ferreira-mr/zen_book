@@ -129,6 +129,7 @@ Telas E-Ink de 6" e 6.8" (Kindle Paperwhite, Basic e Oasis) possuem requisitos e
 - **Sem Quebras Artificiais:** Uma página densa de exercícios ou gramática divide-se naturalmente em 2 a 2.5 páginas Kindle.
 - **Topologia Limpa:** Zero cabeçalhos repetitivos ocupando espaço útil; apenas o número da página no rodapé à direita.
 - **EPUB 3 Refluxável:** Gera arquivos `.epub` padrão compatíveis com o serviço *Send to Kindle*, dicionário integrado, marcação de texto e modo noturno.
+- **Motor Matemático Semântico para Kindle:** Converte automaticamente marcação MathML e caracteres especiais para HTML5/CSS3 nativo (frações verticais estruturadas via `.bf-frac`, variáveis em itálico ASCII e símbolos universais), impedindo o surgimento de caixas de erro ("tofu" ▯) e frações cortadas em leitores KF8/AZW3.
 
 ---
 

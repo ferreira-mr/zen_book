@@ -53,6 +53,18 @@ Todo agente de IA que atua no BookForge **DEVE** seguir rigorosamente estes prin
 9. **Imutabilidade de Código e Sintaxe Técnica**
    - Comandos de terminal, variáveis, nomes de funções, palavras-chave de linguagens de programação e URLs **não devem ser traduzidos**. Apenas comentários internos e textos explicativos devem ser vertidos para `pt-BR`.
 
+10. **Compatibilidade Matemática Estrita para Kindle (`KINDLE_MATH_SAFETY`)**
+    - **O formato AZW3 (KF8) e as fontes nativas do Kindle (Bookerly, Caecilia) NÃO possuem suporte a MathML nem glifos de alfabetos matemáticos de Plano 1 (faixa `U+1D400`–`U+1D7FF`).**
+    - O envio de MathML cru ou caracteres Unicode de Plano 1 para e-readers Kindle resulta em frações cortadas verticalmente (*line-height clipping*) e variáveis ($x, y, a, A$) substituídas por caixas de erro ("tofu" ▯).
+    - **Guardrails Obrigatórios no Pipeline Kindle (EPUB / AZW3):**
+      - Toda notação matemática do compilador deve ser convertida para HTML5/CSS3 semântico de alta compatibilidade:
+        - Frações: `<span class="bf-frac"><span class="bf-num">...</span><span class="bf-den">...</span></span>` com `display: inline-block` e `border-bottom: 1px solid currentColor`.
+        - Variáveis e identificadores: mapeados para caracteres ASCII normais em itálico (`<i>x</i>`, `<i>y</i>`, `<i>a</i>`, `<i>A</i>`).
+        - Conjuntos matemáticos especiais: mapeados para negrito universal (`<b>N</b>`, `<b>Z</b>`, `<b>Q</b>`, `<b>R</b>`, `<b>C</b>`).
+        - Potências e expoentes: convertidos para `<sup>`, e índices para `<sub>`.
+      - **Proibição de fusão cega de tags HTML:** Expressões regulares de sanitização de nós contíguos (como `re.sub(r"</i>(\s*)<i>", ...)`) NUNCA devem atuar através de nós filhos de frações ou elementos matemáticos.
+    - **Padrão Ouro para Matemática Avançada:** A edição **`*- Kindle.pdf`** (105x140mm, tipografia 10.5pt vetorial fluida) incorpora 100% das fontes vetoriais matemáticas nativas diretamente no arquivo e é a recomendação de referência para leitura sem qualquer perda de fidelidade em dispositivos E-Ink.
+
 ---
 
 ## 2. Padrões de Diagramação Multi-Formato e Nomenclatura

@@ -29,6 +29,7 @@ from core.engines.kindle_pdf_scaler import scale_pdf_to_kindle
 from core.engines.build_kindle_epub import build_epub_for_book
 from core.engines.typst_kindle_builder import build_typst_kindle_pdf, build_typst_kindle_epub
 from core.engines.azw3_converter import convert_epub_to_azw3, find_ebook_convert
+from core.engines.reflow_sanitizer import sanitize_reflow_epub
 from core.image_pipeline.deskew import deskew_image
 from core.image_pipeline.binarize_clean import clean_scanned_page
 from core.image_pipeline.extract_figures import extract_pdf_embedded_images
@@ -344,13 +345,16 @@ def cmd_convert_azw3(args):
     if args.input:
         epub_path = Path(args.input)
     else:
-        candidates = (
-            list(dist_dir.glob("*Kindle*.epub"))
-            or list(dist_dir.glob("*-kindle.epub"))
-            or list(dist_dir.glob("*.epub"))
-        )
-        if candidates:
-            epub_path = candidates[0]
+        canonical_epub = dist_dir / get_deliverable_name(cfg, args.slug, "Kindle", "epub")
+        if canonical_epub.exists():
+            epub_path = canonical_epub
+        else:
+            candidates = [
+                f for f in sorted(dist_dir.glob("*.epub"))
+                if "-v" not in f.stem.lower() and "legacy" not in f.stem.lower()
+            ] or list(dist_dir.glob("*.epub"))
+            if candidates:
+                epub_path = candidates[0]
 
     if not epub_path or not epub_path.exists():
         print(f"Erro: Arquivo EPUB não encontrado em {dist_dir}.", file=sys.stderr)
@@ -368,6 +372,38 @@ def cmd_convert_azw3(args):
         print(f"\n[OK] Arquivo AZW3 gerado com sucesso: {out_file.name}")
     else:
         print(f"\n[FALHA] Falha ao converter AZW3: {msg}", file=sys.stderr)
+
+def cmd_sanitize_reflow(args):
+    """Higieniza quebras de linhas indevidas em EPUBs do livro causadas por reflow de PDF."""
+    book_dir = get_book_dir(args.slug)
+    cfg = load_book_config(book_dir)
+    dist_dir = book_dir / "dist"
+
+    epub_path = None
+    if args.input:
+        epub_path = Path(args.input)
+    else:
+        canonical_epub = dist_dir / get_deliverable_name(cfg, args.slug, "Kindle", "epub")
+        if canonical_epub.exists():
+            epub_path = canonical_epub
+        else:
+            candidates = [
+                f for f in sorted(dist_dir.glob("*.epub"))
+                if "-v" not in f.stem.lower() and "legacy" not in f.stem.lower()
+            ] or list(dist_dir.glob("*.epub"))
+            if candidates:
+                epub_path = candidates[0]
+
+    if not epub_path or not epub_path.exists():
+        print(f"Erro: Arquivo EPUB não encontrado em {dist_dir}.", file=sys.stderr)
+        return
+
+    print(f"[REFLOW-SANITIZER] Higienizando quebras de linha em: {epub_path.name}...")
+    ok, merges = sanitize_reflow_epub(epub_path, epub_path)
+    if ok:
+        print(f"[REFLOW-SANITIZER] ✓ Sucesso: {merges} quebras de linhas indevidas foram unificadas.")
+    else:
+        print(f"[REFLOW-SANITIZER] Falha ao higienizar EPUB.", file=sys.stderr)
 
 # -----------------------------------------------------------------------------
 # MAIN CLI PARSER
@@ -407,6 +443,12 @@ def main():
     p_azw.add_argument("slug", help="Slug do livro")
     p_azw.add_argument("--input", help="Caminho específico do EPUB (opcional)")
     p_azw.set_defaults(func=cmd_convert_azw3)
+
+    # sanitize-reflow
+    p_san = subparsers.add_parser("sanitize-reflow", help="Higieniza quebras de linha em exercícios e listas no EPUB")
+    p_san.add_argument("slug", help="Slug do livro")
+    p_san.add_argument("--input", help="Caminho específico do EPUB (opcional)")
+    p_san.set_defaults(func=cmd_sanitize_reflow)
 
     # enhance
     p_enh = subparsers.add_parser("enhance", help="Restaura e alinha páginas em imagem")

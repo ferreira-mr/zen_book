@@ -11,6 +11,8 @@ import subprocess
 from pathlib import Path
 from typing import Optional, Tuple
 
+from core.engines.reflow_sanitizer import sanitize_reflow_epub
+
 # Configurar encoding UTF-8
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -68,6 +70,7 @@ def convert_epub_to_azw3(
     no_inline_toc: bool = True,
     output_profile: str = "kindle_pw3",
     verbose: bool = False,
+    sanitize_reflow: bool = True,
 ) -> Tuple[bool, Optional[Path], str]:
     """
     Converte um arquivo EPUB para AZW3 (KF8) localmente usando o Calibre.
@@ -81,6 +84,7 @@ def convert_epub_to_azw3(
         no_inline_toc: Se True, não gera índice HTML duplicado no fim do livro (o Kindle usa o sumário nativo).
         output_profile: Perfil de dispositivo do Calibre (padrão: 'kindle_pw3').
         verbose: Exibe saída detalhada do processo de conversão.
+        sanitize_reflow: Se True, higieniza quebras de linha fragmentadas de listas/exercícios antes da conversão.
 
     Returns:
         (sucesso: bool, caminho_azw3: Optional[Path], mensagem: str)
@@ -90,6 +94,11 @@ def convert_epub_to_azw3(
         msg = f"Arquivo EPUB não encontrado: {epub_path}"
         print(f"[AZW3] Erro: {msg}", file=sys.stderr)
         return False, None, msg
+
+    if sanitize_reflow:
+        ok_san, n_merges = sanitize_reflow_epub(epub_path, epub_path)
+        if ok_san and n_merges > 0:
+            print(f"[AZW3] ✓ Higienizadas {n_merges} quebras de linha indevidas no EPUB.")
 
     converter_bin = find_ebook_convert()
     if not converter_bin:

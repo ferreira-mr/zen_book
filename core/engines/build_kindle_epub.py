@@ -104,6 +104,10 @@ def latex_to_html_body(tex_content: str, image_rel_prefix: str = "assets/images/
         tex = tex[:start] + f'<a href="{url}">{label}</a>' + tex[end:]
     tex = re.sub(r'\\url\{([^}]+)\}', r'<a href="\1">\1</a>', tex)
 
+    # Notas de rodapé com suporte a chaves aninhadas (ex: \footnote{\url{...}})
+    for start, end, (fn_text,) in reversed(extract_macro_args(tex, 'footnote', 1)):
+        tex = tex[:start] + f' <small class="kindle-footnote">({fn_text})</small>' + tex[end:]
+
     # 3. Proteger chaves escapadas \{ e \}
     tex = tex.replace(r'\{', '@@LBRACE@@').replace(r'\}', '@@RBRACE@@')
 
@@ -111,6 +115,7 @@ def latex_to_html_body(tex_content: str, image_rel_prefix: str = "assets/images/
     SYMBOLS = [
         (r'\copyright', '©'),
         (r'\textregistered', '®'),
+        (r'\texttrademark', '™'),
         (r'\textbullet', '•'),
         (r'\textordmasculine', 'º'),
         (r'\textordfeminine', 'ª'),
@@ -154,6 +159,8 @@ def latex_to_html_body(tex_content: str, image_rel_prefix: str = "assets/images/
     ]
 
     def clean_math(expr: str) -> str:
+        expr = expr.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        expr = re.sub(r'\\text\{([^}]+)\}', r'\1', expr)
         expr = re.sub(r'([a-zA-Z0-9])\^\{?([a-zA-Z0-9+-]+)\}?', r'\1<sup>\2</sup>', expr)
         expr = re.sub(r'([a-zA-Z0-9])_\{?([a-zA-Z0-9+-]+)\}?', r'\1<sub>\2</sub>', expr)
         expr = re.sub(r'\\frac\{([^}]+)\}\{([^}]+)\}', r'(\1)/(\2)', expr)
@@ -169,7 +176,7 @@ def latex_to_html_body(tex_content: str, image_rel_prefix: str = "assets/images/
         currency_tokens.append(m.group(0))
         return f"@@CURRENCY_{len(currency_tokens)-1}@@"
     tex = re.sub(r'\b(?:R|US|U\$|BRL)\$\s*\d+([.,]\d+)?\b', save_curr, tex)
-    tex = re.sub(r'\$\s*\d+([.,]\d+)?\b', save_curr, tex)
+    tex = re.sub(r'(?<!\\)\$\s*\d+([.,]\d+)?\b(?![^$\n]*\$)', save_curr, tex)
 
     # 2. Fórmulas matemáticas inline ($...$ e \(...\))
     def repl_inline_math(m):
@@ -219,6 +226,8 @@ def latex_to_html_body(tex_content: str, image_rel_prefix: str = "assets/images/
     tex = re.sub(r'\\label\{[^}]*\}', '', tex)
 
     # Formatação inline padrão
+    tex = re.sub(r'\\texttrademark\b', '™', tex)
+    tex = re.sub(r'\\textregistered\b', '®', tex)
     for _ in range(3):
         tex = re.sub(r'\\textbf\{([^{}]+)\}', r'<strong>\1</strong>', tex)
         tex = re.sub(r'\\(?:textit|emph)\{([^{}]+)\}', r'<em>\1</em>', tex)
@@ -383,6 +392,13 @@ def latex_to_html_body(tex_content: str, image_rel_prefix: str = "assets/images/
 
     tex = re.sub(r'\\begin\{sampletext\}(.*?)\\end\{sampletext\}', lambda m: store_block(f'<div class="kindle-sample">{m.group(1).strip()}</div>'), tex, flags=re.S)
     tex = re.sub(r'\\begin\{analysisnote\}(.*?)\\end\{analysisnote\}', lambda m: store_block(f'<div class="kindle-analysis">{m.group(1).strip()}</div>'), tex, flags=re.S)
+    tex = re.sub(r'\\begin\{acronymbox\}(.*?)\\end\{acronymbox\}', lambda m: store_block(f'<aside class="kindle-box feature-box"><h4 class="box-title">Acrônimos e Siglas</h4>\n{m.group(1).strip()}\n</aside>'), tex, flags=re.S)
+    def repl_multicols(m):
+        inner = m.group(1).strip()
+        paras = [p.strip() for p in re.split(r'\n\s*\n|\\par\b', inner) if p.strip()]
+        body = "\n".join(f'<p class="col-item">{p}</p>' for p in paras)
+        return store_block(f'<div class="kindle-cols">\n{body}\n</div>')
+    tex = re.sub(r'\\begin\{multicols\}\{\d+\}(.*?)\\end\{multicols\}', repl_multicols, tex, flags=re.S)
     tex = re.sub(r'\\begin\{quote\}(.*?)\\end\{quote\}', lambda m: store_block(f'<blockquote class="kindle-quote">{m.group(1).strip()}</blockquote>'), tex, flags=re.S)
 
     BOX_NAMES = [('keyconcept', 'Conceito-Chave'), ('warningbox', 'Atenção'), ('examplebox', 'Exemplo'), ('notebox', 'Nota')]

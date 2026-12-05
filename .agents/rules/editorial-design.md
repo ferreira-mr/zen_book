@@ -54,3 +54,17 @@ Para garantir máxima imersão e eliminar distrações durante a leitura:
    - As quebras de página ocorrem organicamente onde a tela termina, sem quebras forçadas a cada página escaneada.
 3. **Métrica Áurea de Caracteres por Linha:**
    - Margens de 8mm em tela de 105mm x 140mm resultam em ~50 caracteres por linha, garantindo o conforto visual ideal para telas E-Ink de 6" e 6.8".
+
+---
+
+## 5. Renderização de Fórmulas e Frações para Kindle (`KINDLE_MATH_SAFETY`)
+
+1. **Incompatibilidade de MathML no AZW3 (KF8):**
+   - O leitor nativo do Kindle não suporta marcação MathML e suas fontes proprietárias (Bookerly/Caecilia) carecem de glifos para símbolos matemáticos de Plano 1 (`U+1D400`..`U+1D7FF`).
+2. **Normalização Semântica para EPUB e AZW3:**
+   - Frações devem ser renderizadas como blocos HTML/CSS com classe `.bf-frac` contendo `.bf-num` e `.bf-den` separados por linha de traço horizontal `border-bottom: 1px solid currentColor`.
+   - Variáveis matemáticas devem ser mapeadas para caracteres ASCII correspondentes envolvidos por `<i>` (itálico).
+   - Conjuntos numéricos especiais devem ser mapeados para negrito padrão (`<b>N</b>`, `<b>Z</b>`, `<b>Q</b>`, `<b>R</b>`, `<b>C</b>`).
+   - Sinais de menos devem ser normalizados para o caractere universal `-` (ASCII) ou `&minus;`.
+3. **Imunidade de Frações a Limpezas por Expressão Regular:**
+   - Funções de pós-processamento de HTML jamais devem unir tags adjacentes (como `</i><i>`) que pertençam a elementos filhos distintos de uma fração ou ambiente matemático.

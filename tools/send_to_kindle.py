@@ -500,29 +500,23 @@ def send_book_to_kindle(
                 pass
 
         if dist_dir.exists():
-            azw3_candidates = (
-                list(dist_dir.glob("*Kindle*.azw3"))
-                or list(dist_dir.glob("*-kindle.azw3"))
-                or list(dist_dir.glob("*.azw3"))
-            )
-            if azw3_candidates:
-                azw3_path = azw3_candidates[0]
+            def pick_best(ext: str) -> Optional[Path]:
+                base = f"{book_title} ({book_author})" if book_author else book_title
+                canonical = dist_dir / f"{base} - Kindle.{ext}"
+                if canonical.exists():
+                    return canonical
+                cands = [
+                    f for f in sorted(dist_dir.glob(f"*.{ext}"))
+                    if "-v" not in f.stem.lower() and "legacy" not in f.stem.lower() and "kindle" in f.stem.lower()
+                ]
+                if cands:
+                    return cands[0]
+                fallback = list(dist_dir.glob(f"*Kindle*.{ext}")) or list(dist_dir.glob(f"*.{ext}"))
+                return fallback[0] if fallback else None
 
-            epub_candidates = (
-                list(dist_dir.glob("*Kindle*.epub"))
-                or list(dist_dir.glob("*-kindle.epub"))
-                or list(dist_dir.glob("*.epub"))
-            )
-            if epub_candidates:
-                epub_path = epub_candidates[0]
-
-            pdf_candidates = (
-                list(dist_dir.glob("*Kindle*.pdf"))
-                or list(dist_dir.glob("*-kindle.pdf"))
-                or list(dist_dir.glob("*.pdf"))
-            )
-            if pdf_candidates:
-                pdf_path = pdf_candidates[0]
+            azw3_path = pick_best("azw3")
+            epub_path = pick_best("epub")
+            pdf_path = pick_best("pdf")
 
     # Se AZW3 foi solicitado e não existe, converter EPUB se disponível
     if format_choice in ["azw3", "both", "all"] and (not azw3_path or not azw3_path.exists()):

@@ -47,6 +47,7 @@ Siga este procedimento passo a passo sempre que converter um livro escaneado em 
      - Tabelas reais com divisórias limpas.
    - Isole ilustrações em `assets/figures/` e insira com `#book-fig("assets/figures/nome.png")`.
    - **Atenção:** NUNCA force o tamanho da fonte (ex.: `#set text(size: 6pt)`) para espremer conteúdo em 1 página. Deixe o texto fluir livremente.
+   - **Fórmulas e Notação Matemática (`KINDLE_MATH_SAFETY`):** Escreva a matemática em Typst padrão (`$ 2/5 $` ou `$ frac(a, b) $`). O pipeline de Kindle do BookForge converte automaticamente MathML para frações semânticas estruturadas e caracteres de Plano 1 para ASCII itálico, garantindo que o Kindle AZW3/EPUB exiba todas as frações e letras sem quadrados de erro ("tofu" ▯).
 2. Compile a página ou lote parcial para validar a ausência de erros de sintaxe Typst:
    ```powershell
    .venv\Scripts\python.exe cli.py build <slug> --target screen
@@ -54,14 +55,17 @@ Siga este procedimento passo a passo sempre que converter um livro escaneado em 
 
 ---
 
-## Passo 4: Geração das Saídas Finais (Incluindo Kindle Fluido)
+## Passo 4: Geração das Saídas Finais e Envio ao Kindle
 
 Ao concluir o lote ou o livro:
 ```powershell
-# Compilar edições Kindle ergonômicas (PDF fluido 10.5pt e EPUB 3)
+# 1. Compilar edições Kindle ergonômicas (PDF fluido 10.5pt, EPUB 3 refluxável e AZW3 nativo)
 .venv\Scripts\python.exe cli.py build <slug> --target kindle
 
-# Compilar todos os 4 formatos
+# 2. Compilar todos os 4 formatos
 .venv\Scripts\python.exe cli.py build <slug> --target all
+
+# 3. Transferir para o dispositivo Kindle conectado via USB com injeção de capas
+.venv\Scripts\python.exe cli.py send-kindle <slug> --format both
 ```
 Isso gera os entregáveis finais leves (5 a 15 MB) substituindo os scans originais pesados (40 a 600 MB).

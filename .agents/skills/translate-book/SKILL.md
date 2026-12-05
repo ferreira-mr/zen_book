@@ -36,6 +36,7 @@ Siga este procedimento passo a passo sempre que for requisitada a tradução de 
    - Proibido resumir (`ZERO_TRUNCATION`).
    - Proibido prefixos `"Nota:"` antes de títulos existentes.
    - Escapar `%`, `&`, `#`, `$` e `_` no texto em prosa.
+   - Compatibilidade matemática com Kindle (`KINDLE_MATH_SAFETY`): usar frações e fórmulas limpas; o pipeline converte automaticamente para saídas semânticas seguras sem caracteres de Plano 1 não suportados por fontes nativas.
 
 ---
 
@@ -45,9 +46,14 @@ Após concluir as seções do capítulo, teste a compilação:
 ```powershell
 .venv\Scripts\python.exe cli.py build <slug> --target all
 ```
-Verifique se os 4 entregáveis foram gerados em `library/<slug>/dist/`:
+Verifique se os entregáveis foram gerados em `library/<slug>/dist/`:
 - `<Título> (<Autor>) - Screen.pdf`
 - `<Título> (<Autor>) - Print-A4.pdf`
 - `<Título> (<Autor>) - Kindle.pdf`
 - `<Título> (<Autor>) - Kindle.epub`
 - `<Título> (<Autor>) - Kindle.azw3`
+
+Para enviar diretamente ao Kindle conectado via USB com injeção de capas:
+```powershell
+.venv\Scripts\python.exe cli.py send-kindle <slug> --format both
+```
