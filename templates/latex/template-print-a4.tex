@@ -1,0 +1,61 @@
+% ==============================================================================
+% BookForge Core: templates/latex/template-print-a4.tex
+% Print A4 PDF (210x297mm, binding gutter, ink-friendly neutral links)
+% ==============================================================================
+\documentclass[10pt,a4paper,oneside,openany]{book}
+
+\usepackage[
+  a4paper,
+  top=25mm,
+  bottom=25mm,
+  left=25mm,
+  right=20mm,
+  footskip=12mm
+]{geometry}
+
+\newcommand{\bfFooterFont}{\small\sffamily}
+\newcommand{\bfCaptionFont}{\small\sffamily}
+\newcommand{\bfBoxTitleFont}{\sffamily\bfseries}
+\newcommand{\bfBoxRule}{0.7pt}
+\newcommand{\bfLeftRule}{3.5pt}
+\newcommand{\bfBoxArc}{1.5pt}
+\newcommand{\bfBoxPadV}{8pt}
+\newcommand{\bfBoxPadH}{10pt}
+\newcommand{\bfFigWidth}{0.88\textwidth}
+
+\input{preamble-base}
+
+\definecolor{bfTextPrimary}{HTML}{000000}
+\definecolor{bfOutcomesBg}{HTML}{F4F6F9}
+\definecolor{bfOutcomesBorder}{HTML}{1F2937}
+\definecolor{bfFeatureBg}{HTML}{F7F7F7}
+\definecolor{bfFeatureBorder}{HTML}{374151}
+\definecolor{bfSampleBg}{HTML}{FAFAFA}
+\definecolor{bfSampleBorder}{HTML}{6B7280}
+\definecolor{bfAnalysisBg}{HTML}{F3F4F6}
+\definecolor{bfAnalysisBorder}{HTML}{111827}
+\definecolor{bfKeyBorder}{HTML}{111827}
+\definecolor{bfWarningBg}{HTML}{F5F5F5}
+\definecolor{bfWarningBorder}{HTML}{374151}
+\definecolor{bfExampleBg}{HTML}{F5F5F5}
+\definecolor{bfExampleBorder}{HTML}{374151}
+
+\setstretch{1.15}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{1.25em}
+
+\usepackage[
+  colorlinks=true,
+  allcolors=black,
+  bookmarksnumbered=true,
+  pdfborder={0 0 0}
+]{hyperref}
+
+\begin{document}
+\pagenumbering{arabic}
+\tableofcontents
+\clearpage
+
+__CHAPTER_INPUTS__
+
+\end{document}

@@ -1,0 +1,15 @@
+# BookForge canonical book configuration (single source of truth for metadata)
+slug: "nome-do-livro"
+title: "Título Completo da Obra"
+author: "Nome do Autor"
+engine: "typst" # "typst" | "latex"
+mode: "transcribe-image" # "transcribe-image" | "translate" | "remaster"
+original_file: ""
+language: "pt-BR"
+source_language: "en"
+isbn: ""
+publisher: ""
+edition: "1ª Edição"
+kindle:
+  category: ""
+  asin: ""

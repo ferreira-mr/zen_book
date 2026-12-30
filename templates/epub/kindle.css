@@ -1,0 +1,370 @@
+/* ==============================================================================
+   BookForge Core: templates/epub/kindle.css
+   Canonical stylesheet for EPUB 3 / Amazon Kindle (KF8 / AZW3)
+   ============================================================================== */
+@namespace "http://www.w3.org/1999/xhtml";
+
+body {
+    margin: 4% 5%;
+    font-family: "Bookerly", "Georgia", "Palatino", "Times New Roman", serif;
+    font-size: 1.05em;
+    line-height: 1.45;
+    text-align: justify;
+    color: #111111;
+    background-color: #ffffff;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: sans-serif;
+    line-height: 1.25;
+    text-align: left;
+    text-indent: 0;
+    color: #000000;
+    page-break-after: avoid;
+    break-after: avoid;
+}
+
+h1.part-title {
+    font-size: 1.65em;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 2.2em;
+    margin-bottom: 1.2em;
+    page-break-before: always;
+    break-before: page;
+}
+
+h1.chapter-title {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin-top: 1.8em;
+    margin-bottom: 0.8em;
+    padding-bottom: 0.3em;
+    border-bottom: 1.5px solid #222222;
+    page-break-before: always;
+    break-before: page;
+}
+
+h2.section-title {
+    font-size: 1.25em;
+    font-weight: bold;
+    margin-top: 1.4em;
+    margin-bottom: 0.5em;
+}
+
+h3.subsection-title {
+    font-size: 1.1em;
+    font-weight: bold;
+    margin-top: 1.1em;
+    margin-bottom: 0.4em;
+}
+
+h4.subsubsection-title {
+    font-size: 1.02em;
+    font-weight: bold;
+    margin-top: 1em;
+    margin-bottom: 0.35em;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 0.6em;
+    text-indent: 1.2em;
+}
+
+p.no-indent,
+h1 + p,
+h2 + p,
+h3 + p,
+h4 + p,
+.titlepage-cover + p,
+aside.kindle-box p:first-of-type {
+    text-indent: 0;
+}
+
+a {
+    color: #000000;
+    text-decoration: underline;
+}
+
+blockquote.kindle-quote {
+    margin: 1.2em 4%;
+    padding: 0.5em 1em;
+    border-left: 3px solid #444444;
+    background-color: #f7f7f7;
+    font-style: italic;
+}
+
+/* Pedagogical callout boxes (high-contrast E-Ink) */
+aside.kindle-box {
+    margin: 1.2em 0;
+    padding: 0.8em 1em;
+    border-left: 3.5pt solid #111111;
+    border-top: 0.5pt solid #cccccc;
+    border-right: 0.5pt solid #cccccc;
+    border-bottom: 0.5pt solid #cccccc;
+    background-color: #f7f7f7;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+aside.kindle-box .box-title {
+    margin-top: 0;
+    margin-bottom: 0.5em;
+    font-family: sans-serif;
+    font-size: 1.05em;
+    font-weight: bold;
+    color: #000000;
+}
+
+div.kindle-sample {
+    margin: 1em 0;
+    padding: 0.7em 0.9em;
+    border-left: 3px solid #555555;
+    background-color: #fafafa;
+}
+
+div.kindle-analysis {
+    margin: 0.8em 0;
+    padding: 0.6em 0.9em;
+    border-left: 2px solid #777777;
+    font-style: italic;
+    font-size: 0.95em;
+}
+
+div.kindle-center {
+    text-align: center;
+    margin: 1em 0;
+}
+
+/* Lists & descriptions */
+ul.kindle-list, ol.kindle-list {
+    margin: 0.6em 0 0.8em 1.5em;
+    padding-left: 0;
+}
+
+li {
+    margin-bottom: 0.35em;
+}
+
+dl.kindle-description {
+    margin: 1em 0;
+}
+
+dl.kindle-description dt {
+    font-weight: bold;
+    margin-top: 0.8em;
+}
+
+dl.kindle-description dd {
+    margin-left: 1.2em;
+    margin-bottom: 0.6em;
+}
+
+/* Figures & cover */
+figure.kindle-figure, div.figure-container, div.titlepage-cover, div.bf-cover {
+    margin: 1.4em 0;
+    text-align: center;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+div.bf-cover {
+    margin: 0;
+    padding: 0;
+}
+
+img.kindle-img, div.bf-cover img {
+    max-width: 98%;
+    max-height: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+figcaption, div.table-caption {
+    font-size: 0.85em;
+    margin-top: 0.4em;
+    color: #333333;
+    font-family: sans-serif;
+    text-align: center;
+}
+
+/* Tables */
+div.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.2em 0;
+}
+
+table, table.kindle-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92em;
+    margin: 1em 0;
+}
+
+th, td, table.kindle-table th, table.kindle-table td {
+    border: 1px solid #888888;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+}
+
+th, table.kindle-table th {
+    background-color: #eeeeee;
+    font-weight: bold;
+    color: #000000;
+}
+
+table.bf-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.6em 0;
+}
+
+table.bf-grid td {
+    border: none;
+    padding: 2px 6px;
+    vertical-align: top;
+}
+
+table.bf-grid td p, td p, th p {
+    text-indent: 0;
+    margin: 0;
+}
+
+/* Code */
+code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9em;
+    background-color: #f0f0f0;
+    padding: 1px 3px;
+    border-radius: 2px;
+}
+
+pre.kindle-code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.85em;
+    line-height: 1.35;
+    background-color: #f5f5f5;
+    border: 1px solid #dddddd;
+    border-radius: 3px;
+    padding: 0.8em 1em;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    margin: 1.2em 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+pre.kindle-code code {
+    background-color: transparent;
+    padding: 0;
+}
+
+/* Typst HTML export helper structures */
+div.bf-center {
+    text-align: center;
+    text-indent: 0;
+}
+
+div.bf-right {
+    text-align: right;
+    text-indent: 0;
+}
+
+div.bf-center p, div.bf-right p {
+    text-align: inherit;
+    text-indent: 0;
+}
+
+div.bf-rect {
+    margin: 0.8em 0;
+    padding: 0.5em 0.8em;
+    border: 0.5pt solid #888888;
+}
+
+div.bf-stack > div.bf-cell {
+    margin: 0.2em 0;
+}
+
+/* Footnotes */
+aside.footnote {
+    font-size: 0.85em;
+    margin: 0.4em 0;
+}
+
+aside.footnote p {
+    text-indent: 0;
+}
+
+small.kindle-footnote {
+    font-size: 0.85em;
+    color: #333333;
+}
+
+span.blank {
+    letter-spacing: 0.1em;
+}
+
+/* ==============================================================================
+   KINDLE_MATH_SAFETY: Semantic HTML/CSS math for KF8 / AZW3 (no MathML/Plane 1)
+   ============================================================================== */
+div.bf-math-block {
+    margin: 0.9em 0;
+    text-align: center;
+    font-size: 1.05em;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+span.bf-math-inline {
+    white-space: nowrap;
+}
+
+span.bf-frac {
+    display: inline-block;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.82em;
+    line-height: 1.1;
+    margin: 0 0.18em;
+}
+
+span.bf-num {
+    display: block;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1px;
+    margin-bottom: 1px;
+    line-height: 1.1;
+    text-align: center;
+}
+
+span.bf-den {
+    display: block;
+    padding-top: 1px;
+    line-height: 1.1;
+    text-align: center;
+}
+
+span.bf-math-func {
+    font-style: normal;
+    font-family: inherit;
+    font-weight: normal;
+}
+
+table.bf-math-table {
+    margin: 0.6em auto;
+    border-collapse: collapse;
+    border: none;
+    width: auto;
+}
+
+table.bf-math-table td {
+    border: none;
+    padding: 2px 6px;
+    text-align: left;
+    vertical-align: middle;
+}

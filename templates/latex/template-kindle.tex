@@ -1,0 +1,63 @@
+% ==============================================================================
+% BookForge Core: templates/latex/template-kindle.tex
+% Kindle E-Ink PDF (105x140mm, 3:4, fluid 10pt, high-contrast monochrome)
+% ==============================================================================
+\documentclass[10pt,oneside,openany]{book}
+
+\usepackage[
+  paperwidth=105mm,
+  paperheight=140mm,
+  top=9mm,
+  bottom=9mm,
+  left=8mm,
+  right=8mm,
+  footskip=5mm
+]{geometry}
+
+\newcommand{\bfFooterFont}{\scriptsize\sffamily}
+\newcommand{\bfCaptionFont}{\scriptsize\sffamily}
+\newcommand{\bfBoxTitleFont}{\small\sffamily\bfseries}
+\newcommand{\bfBoxRule}{0.7pt}
+\newcommand{\bfLeftRule}{3pt}
+\newcommand{\bfBoxArc}{1pt}
+\newcommand{\bfBoxPadV}{5pt}
+\newcommand{\bfBoxPadH}{6pt}
+\newcommand{\bfFigWidth}{0.96\textwidth}
+
+\input{preamble-base}
+
+\definecolor{bfTextPrimary}{HTML}{000000}
+\definecolor{bfOutcomesBg}{HTML}{F5F5F5}
+\definecolor{bfOutcomesBorder}{HTML}{000000}
+\definecolor{bfFeatureBg}{HTML}{F5F5F5}
+\definecolor{bfFeatureBorder}{HTML}{000000}
+\definecolor{bfSampleBg}{HTML}{FAFAFA}
+\definecolor{bfSampleBorder}{HTML}{000000}
+\definecolor{bfAnalysisBg}{HTML}{F5F5F5}
+\definecolor{bfAnalysisBorder}{HTML}{000000}
+\definecolor{bfKeyBorder}{HTML}{000000}
+\definecolor{bfWarningBg}{HTML}{F5F5F5}
+\definecolor{bfWarningBorder}{HTML}{000000}
+\definecolor{bfExampleBg}{HTML}{F5F5F5}
+\definecolor{bfExampleBorder}{HTML}{000000}
+
+\setstretch{1.25}
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{1.1em}
+
+\usepackage[
+  colorlinks=false,
+  pdfborder={0 0 0},
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true
+]{hyperref}
+
+\begin{document}
+\pagenumbering{arabic}
+\tableofcontents
+\clearpage
+
+__CHAPTER_INPUTS__
+
+\end{document}

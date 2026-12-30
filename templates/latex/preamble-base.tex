@@ -1,0 +1,211 @@
+% ==============================================================================
+% BookForge Core: templates/latex/preamble-base.tex
+% Shared packages, CLEAN_PAGE_CHROME rules, figure macro, and all box envs.
+% Color/spacing macros (\bfTextPrimary, \bfBoxArc, etc.) are set by each target.
+% ==============================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{url}
+\usepackage[most]{tcolorbox}
+\usepackage{bookmark}
+
+% Widow and orphan control
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+
+% CLEAN_PAGE_CHROME: empty header, page number bottom-right only
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[R]{\bfFooterFont\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[R]{\bfFooterFont\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+\captionsetup{font={\bfCaptionFont},labelfont=bf,labelformat=empty,skip=5pt}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,leftmargin=1.4em}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,leftmargin=1.5em}
+
+% Code listings
+\lstset{
+  basicstyle=\small\ttfamily,
+  breaklines=true,
+  keepspaces=true,
+  columns=flexible,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!6}
+}
+
+% Standard pedagogical environments (NO artificial prefixes like "Nota:")
+\newtcolorbox{learningoutcomes}{
+  breakable,
+  enhanced,
+  colback=bfOutcomesBg,
+  colframe=bfOutcomesBorder,
+  boxrule=\bfBoxRule,
+  leftrule=\bfLeftRule,
+  arc=\bfBoxArc,
+  top=\bfBoxPadV,
+  bottom=\bfBoxPadV,
+  left=\bfBoxPadH,
+  right=\bfBoxPadH,
+  fonttitle=\bfBoxTitleFont,
+  coltitle=bfTextPrimary,
+  attach title to upper={\par\medskip},
+  title={Objetivos de Aprendizagem}
+}
+
+\newtcolorbox{featurebox}[1]{
+  breakable,
+  enhanced,
+  colback=bfFeatureBg,
+  colframe=bfFeatureBorder,
+  boxrule=\bfBoxRule,
+  leftrule=\bfLeftRule,
+  arc=\bfBoxArc,
+  top=\bfBoxPadV,
+  bottom=\bfBoxPadV,
+  left=\bfBoxPadH,
+  right=\bfBoxPadH,
+  fonttitle=\bfBoxTitleFont,
+  coltitle=bfTextPrimary,
+  attach title to upper={\par\medskip},
+  title={#1}
+}
+
+\newtcolorbox{sampletext}{
+  breakable,
+  enhanced,
+  colback=bfSampleBg,
+  colframe=bfSampleBorder,
+  boxrule=0.5pt,
+  leftrule=3pt,
+  arc=\bfBoxArc,
+  top=5pt,
+  bottom=5pt,
+  left=\bfBoxPadH,
+  right=\bfBoxPadH
+}
+
+\newtcolorbox{analysisnote}{
+  breakable,
+  enhanced,
+  colback=bfAnalysisBg,
+  colframe=bfAnalysisBorder,
+  boxrule=0.5pt,
+  leftrule=3pt,
+  arc=\bfBoxArc,
+  top=5pt,
+  bottom=5pt,
+  left=\bfBoxPadH,
+  right=\bfBoxPadH,
+  fontupper=\small\sffamily
+}
+
+\newtcolorbox{keyconcept}[1][Conceito-Chave]{
+  breakable,
+  enhanced,
+  colback=bfSampleBg,
+  colframe=bfKeyBorder,
+  boxrule=\bfBoxRule,
+  leftrule=\bfLeftRule,
+  arc=\bfBoxArc,
+  top=\bfBoxPadV,
+  bottom=\bfBoxPadV,
+  left=\bfBoxPadH,
+  right=\bfBoxPadH,
+  fonttitle=\bfBoxTitleFont,
+  coltitle=bfTextPrimary,
+  attach title to upper={\par\medskip},
+  title={#1}
+}
+
+\newtcolorbox{warningbox}[1][Atenção]{
+  breakable,
+  enhanced,
+  colback=bfWarningBg,
+  colframe=bfWarningBorder,
+  boxrule=\bfBoxRule,
+  leftrule=\bfLeftRule,
+  arc=\bfBoxArc,
+  top=\bfBoxPadV,
+  bottom=\bfBoxPadV,
+  left=\bfBoxPadH,
+  right=\bfBoxPadH,
+  fonttitle=\bfBoxTitleFont,
+  coltitle=bfTextPrimary,
+  attach title to upper={\par\medskip},
+  title={#1}
+}
+
+\newtcolorbox{examplebox}[1][Exemplo]{
+  breakable,
+  enhanced,
+  colback=bfExampleBg,
+  colframe=bfExampleBorder,
+  boxrule=\bfBoxRule,
+  leftrule=\bfLeftRule,
+  arc=\bfBoxArc,
+  top=\bfBoxPadV,
+  bottom=\bfBoxPadV,
+  left=\bfBoxPadH,
+  right=\bfBoxPadH,
+  fonttitle=\bfBoxTitleFont,
+  coltitle=bfTextPrimary,
+  attach title to upper={\par\medskip},
+  title={#1}
+}
+
+\newtcolorbox{notebox}[1][Nota]{
+  breakable,
+  enhanced,
+  colback=bfFeatureBg,
+  colframe=bfFeatureBorder,
+  boxrule=\bfBoxRule,
+  leftrule=\bfLeftRule,
+  arc=\bfBoxArc,
+  top=\bfBoxPadV,
+  bottom=\bfBoxPadV,
+  left=\bfBoxPadH,
+  right=\bfBoxPadH,
+  fonttitle=\bfBoxTitleFont,
+  coltitle=bfTextPrimary,
+  attach title to upper={\par\medskip},
+  title={#1}
+}
+
+\newcommand{\bookfigure}[2]{%
+  \begin{center}
+    \vspace{4pt}
+    \includegraphics[width=\bfFigWidth, height=0.46\textheight, keepaspectratio]{#1}\par
+    \vspace{4pt}
+    {\bfCaptionFont\color{bfTextPrimary} #2}\par
+    \vspace{6pt}
+  \end{center}
+}

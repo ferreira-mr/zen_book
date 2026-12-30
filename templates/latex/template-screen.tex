@@ -1,0 +1,67 @@
+% ==============================================================================
+% BookForge Core: templates/latex/template-screen.tex
+% Screen Comfort PDF (185x260mm, warm cream tone, blue interactive links)
+% ==============================================================================
+\documentclass[11pt,oneside,openany]{book}
+
+\usepackage[
+  paperwidth=185mm,
+  paperheight=260mm,
+  top=22mm,
+  bottom=22mm,
+  left=22mm,
+  right=22mm,
+  footskip=10mm
+]{geometry}
+
+\newcommand{\bfFooterFont}{\small\sffamily}
+\newcommand{\bfCaptionFont}{\small\sffamily}
+\newcommand{\bfBoxTitleFont}{\sffamily\bfseries}
+\newcommand{\bfBoxRule}{0.6pt}
+\newcommand{\bfLeftRule}{3.5pt}
+\newcommand{\bfBoxArc}{3pt}
+\newcommand{\bfBoxPadV}{8pt}
+\newcommand{\bfBoxPadH}{10pt}
+\newcommand{\bfFigWidth}{0.90\textwidth}
+
+\input{preamble-base}
+
+\definecolor{bfTextPrimary}{HTML}{222428}
+\definecolor{bfAccent}{HTML}{1D4ED8}
+\definecolor{bfOutcomesBg}{HTML}{EFF6FF}
+\definecolor{bfOutcomesBorder}{HTML}{3B82F6}
+\definecolor{bfFeatureBg}{HTML}{F3F4F6}
+\definecolor{bfFeatureBorder}{HTML}{4B5563}
+\definecolor{bfSampleBg}{HTML}{FFFBEB}
+\definecolor{bfSampleBorder}{HTML}{D97706}
+\definecolor{bfAnalysisBg}{HTML}{F0FDF4}
+\definecolor{bfAnalysisBorder}{HTML}{16A34A}
+\definecolor{bfKeyBorder}{HTML}{7A2424}
+\definecolor{bfWarningBg}{HTML}{FFFBEB}
+\definecolor{bfWarningBorder}{HTML}{B45309}
+\definecolor{bfExampleBg}{HTML}{F0FDF4}
+\definecolor{bfExampleBorder}{HTML}{15803D}
+
+\pagecolor[HTML]{FAF8F5}
+\color{bfTextPrimary}
+\setstretch{1.22}
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=bfAccent,
+  urlcolor=bfAccent,
+  citecolor=bfAccent,
+  bookmarksnumbered=true,
+  pdfborder={0 0 0}
+]{hyperref}
+
+\begin{document}
+\pagenumbering{arabic}
+\tableofcontents
+\clearpage
+
+__CHAPTER_INPUTS__
+
+\end{document}
