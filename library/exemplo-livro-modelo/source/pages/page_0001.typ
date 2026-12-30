@@ -19,3 +19,18 @@ Fórmulas matemáticas são compiladas diretamente no motor tipográfico vetoria
 $ E = m c^2 $
 
 $ frac(-b plus.minus sqrt(b^2 - 4 a c), 2 a) $
+
+#sec("3", "TABELAS E COMPARAÇÕES")
+
+#align(center)[
+  #table(
+    columns: (auto, 1fr, 1fr),
+    align: (center, left, left),
+    stroke: 0.5pt + cor-cinza.lighten(50%),
+    table.header([*Formato*], [*Resolução*], [*Dispositivo Alvo*]),
+    [Screen PDF], [185x260mm Vetorial], [Computadores, Tablets e iPads],
+    [Print A4], [210x297mm 300+ DPI], [Gráficas e Impressão Física],
+    [Kindle PDF], [105x140mm Fluido], [Amazon Kindle Paperwhite e Oasis],
+    [Kindle EPUB], [Refluxável XHTML5], [Amazon Kindle e Leitores Móveis],
+  )
+]

@@ -1,71 +1,44 @@
 ---
 name: image-book-remaster
 description: >-
-  Pipeline operacional para remasterização de livros digitalizados apenas em imagem (scans sem OCR).
-  Realiza renderização sob demanda, aprimoramento de imagem, extração de figuras e transcrição
-  página por página em código Typst 100% vetorial de alta definição.
+  Pipeline agêntico para remasterização de livros escaneados apenas em imagem (scans sem OCR)
+  em Typst 100% vetorial usando micro-lotes (`batch`), `deskew`/`clean` e validação automática (`check`/`validate`).
 ---
 
 # Skill: Remasterização de Livros em Imagem (`image-book-remaster`)
 
-Siga este procedimento passo a passo sempre que converter um livro escaneado em imagem para edição vetorial cristalina.
-
----
-
-## Passo 1: Inicialização da Obra e Mapeamento
-
-1. Se for um livro novo:
+1. **Inicializar, inspecionar e planejar:**
    ```powershell
-   .venv\Scripts\python.exe cli.py init <slug> --file "caminho/scan.pdf" --engine typst --mode transcribe-image
-   ```
-2. Inspecione o PDF original para definir a correlação `Página_do_PDF` vs. `Página_do_Livro`.
-3. Verifique a existência de páginas duplicadas por erro de scanner (ex.: páginas idênticas consecutivas).
-
----
-
-## Passo 2: Renderização e Aprimoramento de Imagens
-
-1. Renderize o lote de páginas que será trabalhado (ex.: páginas 1 a 20):
-   ```powershell
-   .venv\Scripts\python.exe cli.py render-pages <slug> --start 1 --end 20 --dpi 160
-   ```
-2. Execute desinclinação e limpeza de fundo:
-   ```powershell
-   .venv\Scripts\python.exe cli.py enhance <slug> --deskew --clean
+   uv run bookforge init <slug> --file "caminho/scan.pdf" --title "Título" --author "Autor" --engine typst --mode transcribe-image --json
+   uv run bookforge inspect <slug> --json
+   uv run bookforge plan <slug> --unit-type page --page-offset 0 --json
+   uv run bookforge extract-figures <slug> --json
    ```
 
----
-
-## Passo 3: Transcrição Página por Página em Typst
-
-1. Para cada página do lote:
-   - Crie o arquivo `library/<slug>/source/pages/page_XXXX.typ`.
-   - Inicie com a âncora `#book-page(NUMERO_LIVRO, section: "TITULO")`.
-   - Use leitura multimodal para identificar e transcrever:
-     - Textos em negrito, itálico e versaletes (`#smallcaps(...)`).
-     - Fórmulas matemáticas em `$ ... $`.
-     - Tabelas reais com divisórias limpas.
-   - Isole ilustrações em `assets/figures/` e insira com `#book-fig("assets/figures/nome.png")`.
-   - **Atenção:** NUNCA force o tamanho da fonte (ex.: `#set text(size: 6pt)`) para espremer conteúdo em 1 página. Deixe o texto fluir livremente.
-   - **Fórmulas e Notação Matemática (`KINDLE_MATH_SAFETY`):** Escreva a matemática em Typst padrão (`$ 2/5 $` ou `$ frac(a, b) $`). O pipeline de Kindle do BookForge converte automaticamente MathML para frações semânticas estruturadas e caracteres de Plano 1 para ASCII itálico, garantindo que o Kindle AZW3/EPUB exiba todas as frações e letras sem quadrados de erro ("tofu" ▯).
-2. Compile a página ou lote parcial para validar a ausência de erros de sintaxe Typst:
+2. **Loop de micro-lotes com limpeza de imagem sob demanda:**
    ```powershell
-   .venv\Scripts\python.exe cli.py build <slug> --target screen
+   uv run bookforge batch next <slug> --size 4 --worker scan-1 --deskew --clean --dpi 160 --json
    ```
+   Para cada unidade em `batch`:
+   - Abra `input_image` via leitura multimodal.
+   - Crie `output_file` (`source/pages/page_XXXX.typ`) iniciando com:
+     ```typst
+     #import "../template.typ": *
+     #book-page(NUMERO_LIVRO, section: "TITULO")
+     ```
+   - Transcreva integralmente textos, tabelas reais, versaletes (`#smallcaps(...)`) e equações vetoriais (`$ frac(a, b) $`).
+   - **Proibido** usar `#set page(...)` ou `#set text(size: <8.5pt)` dentro da página.
+   - Valide cada unidade:
+     ```powershell
+     uv run bookforge check <slug> <unit_id> --json
+     ```
+   - Conclua o lote (sincroniza `source/main.typ` automaticamente):
+     ```powershell
+     uv run bookforge batch complete <slug> <unit_id_1> ... --json
+     ```
 
----
-
-## Passo 4: Geração das Saídas Finais e Envio ao Kindle
-
-Ao concluir o lote ou o livro:
-```powershell
-# 1. Compilar edições Kindle ergonômicas (PDF fluido 10.5pt, EPUB 3 refluxável e AZW3 nativo)
-.venv\Scripts\python.exe cli.py build <slug> --target kindle
-
-# 2. Compilar todos os 4 formatos
-.venv\Scripts\python.exe cli.py build <slug> --target all
-
-# 3. Transferir para o dispositivo Kindle conectado via USB com injeção de capas
-.venv\Scripts\python.exe cli.py send-kindle <slug> --format both
-```
-Isso gera os entregáveis finais leves (5 a 15 MB) substituindo os scans originais pesados (40 a 600 MB).
+3. **Compilar e validar todos os formatos:**
+   ```powershell
+   uv run bookforge build <slug> --target all --json
+   uv run bookforge validate <slug> --json
+   ```

@@ -1,197 +1,134 @@
-# 📚 BookForge — Plataforma Editorial Unificada de Tradução, Restauração e Conversão de Livros
+# BookForge 2.0 — Plataforma Agêntica de Conversão e Editoração de Livros
 
-O **BookForge** é um ecossistema completo para o ciclo de vida editorial de livros digitais e digitalizados. Ele unifica em uma única plataforma modular:
-
-1. **Tradução assistida por IA (Gemini Flash Harness)** com guardrails estritos de zero omissão, fidelidade tipográfica e consistência terminológica.
-2. **Restauração e Remasterização de Livros Apenas em Imagem (Scans/Fotocópias)**: limpeza de fundo, desinclinação (*deskew*), recorte automatizado de ilustrações em alta resolução e reconstituição de fórmulas matemáticas em tipografia vetorial nativa.
-3. **Leitura Ergonômica Especializada para Amazon Kindle**: geração de PDF Kindle nativo fluido (10.5pt, proporção 3:4, fluxo contínuo) e EPUB 3 semântico refluxável com Bookerly CSS, eliminando o problema de fontes microscópicas em telas E-Ink.
-4. **Repositório Central Reutilizável de Templates (`core/templates/`)**: design system consolidado em **LaTeX** e **Typst**, eliminando redundâncias e padronizando 4 formatos canônicos de publicação.
-5. **Acervo Encapsulado por Obra (`library/<book-slug>/`)**: cada livro possui seu próprio ciclo de vida isolado (arquivo original, figuras, fontes, estados e distribuições finais).
-6. **Arquitetura Modular e Automação**: linha de comando intuitiva para renderização, compilação de múltiplos formatos e monitoramento em tempo real.
+O **BookForge 2.0** é um *harness* determinístico **agent-first** projetado para que agentes de IA (Antigravity, Gemini CLI, Claude Code, Codex etc.) convertam, traduzam e restaurem livros PDF e EPUB com **zero omissão**, **baixo consumo de contexto** e **validação mecânica automática**.
 
 ---
 
-## 🎯 As Quatro Edições Especializadas por Obra
-
-Cada projeto dentro do BookForge foi projetado para gerar simultaneamente até quatro entregáveis especializados a partir de uma fonte única:
-
-| Formato Padronizado em `dist/` | Finalidade | Dimensões | Tipografia & Experiência de Leitura |
-| :--- | :--- | :--- | :--- |
-| **`*{Título} ({Autor}) - Screen.pdf*`** | **Leitura em Telas** (Monitores, Notebooks e Tablets) | `185mm x 260mm` | Coluna única fluida (~66 caracteres por linha), entrelinha 1.22, hiperlinks interativos coloridos e bookmarks hierárquicos completos. Fundo creme suave (`#FAF8F5`). |
-| **`*{Título} ({Autor}) - Print-A4.pdf*`** | **Impressão Física** em papel A4 | `210mm x 297mm` (A4) | Margens assimétricas com medianiz para encadernação (`inner=25mm, outer=20mm`), microtipografia ativada, links monocromáticos neutros para tinta. |
-| **`*{Título} ({Autor}) - Kindle.pdf*`** | **E-Reader Kindle PDF** (6" e 6.8") | `105mm x 140mm` (Proporção 3:4) | **Tipografia fluida 10.5pt vetorial** sem quebras forçadas de página. Margens de 8mm, topo limpo e rodapé com número de página. 1 página densa original distribui-se organicamente em ~2 páginas Kindle. |
-| **`*{Título} ({Autor}) - Kindle.epub*`** / **`*.azw3*`** | **Kindle Refluxável** (*Send to Kindle*, App e E-Readers) | EPUB 3 Semântico / KF8 AZW3 | Texto 100% refluxável, compatível com fonte Bookerly, suporte nativo a ajuste dinâmico de tamanho de fonte, Modo Noturno e dicionário. |
-
----
-
-## 🛠️ Instalação e Requisitos do Sistema
-
-O BookForge utiliza o gerenciador de pacotes ultrarrápido **`uv`** e motores nativos locais:
-
-### Requisitos:
-- **Python**: `>= 3.10` (recomendado Python 3.12).
-- **uv**: Instalado no sistema (`winget install astral-sh.uv` ou via PowerShell).
-- **Compilador Typst**: Embutido automaticamente via biblioteca Python `typst` (Rust nativo de altíssima velocidade).
-- **Compilador LaTeX** (opcional, para obras em LaTeX): `tectonic` ou `pdflatex` (MiKTeX / TeXLive).
-
-### Configuração Inicial do Ambiente:
-```powershell
-# 1. Clone ou acesse o repositório
-cd C:\Projetos\books
-
-# 2. Crie o ambiente virtual Python 3.12 e instale as dependências
-uv sync
-```
-
-### Teste Rápido de Instalação (Livro Modelo Aberto):
-O repositório já inclui uma obra sintética aberta para validação imediata do ambiente:
-```powershell
-# Compila todos os 4 formatos do livro modelo em ~2 segundos
-.venv\Scripts\python.exe cli.py build exemplo-livro-modelo --target all
-```
-
----
-
-## 🚀 Guia de Operação da CLI (`cli.py`)
-
-Todas as operações são executadas de forma simples e determinística através de `cli.py`:
-
-```powershell
-.venv\Scripts\python.exe cli.py <comando> [argumentos]
-```
-
-### 1. Listar Acervo da Biblioteca (`list`)
-Exibe todas as obras cadastradas, o motor de diagramação, o modo de operação, o percentual de conclusão e os entregáveis gerados em `dist/`:
-```powershell
-.venv\Scripts\python.exe cli.py list
-```
-
-### 2. Consultar Status e Dashboard de uma Obra (`status`)
-Mostra a barra de progresso visual, estatísticas de páginas/capítulos e a lista detalhada de arquivos de saída com seus tamanhos:
-```powershell
-.venv\Scripts\python.exe cli.py status exemplo-livro-modelo
-.venv\Scripts\python.exe cli.py status cegalla-novissima-gramatica
-```
-
-### 3. Compilar Entregáveis (`build`)
-Dispara o motor de compilação correspondente (`typst` ou `latex`) para gerar os formatos finais:
-```powershell
-# Compilar versão para telas (185x260mm)
-.venv\Scripts\python.exe cli.py build <slug> --target screen
-
-# Compilar versão para impressão física A4
-.venv\Scripts\python.exe cli.py build <slug> --target print
-
-# Compilar edições Kindle (PDF fluido 10.5pt e EPUB 3 refluxável)
-.venv\Scripts\python.exe cli.py build <slug> --target kindle
-
-# Compilar todos os 4 formatos simultaneamente
-.venv\Scripts\python.exe cli.py build <slug> --target all
-```
-
-### 4. Inicializar um Novo Livro (`init`)
-Cria a estrutura de pastas padronizada e o arquivo de metadados `book.yaml`:
-```powershell
-.venv\Scripts\python.exe cli.py init clean-code `
-  --file "C:\Downloads\clean-code.pdf" `
-  --title "Clean Code: A Handbook of Agile Software Craftsmanship" `
-  --author "Robert C. Martin" `
-  --engine typst `
-  --mode transcribe-image
-```
-
-### 5. Renderização de Páginas de Scan (`render-pages`)
-Para livros escaneados em imagem, renderiza páginas específicas em PNG de alta resolução para transcrição:
-```powershell
-.venv\Scripts\python.exe cli.py render-pages <slug> --start 1 --end 25 --dpi 160
-```
-
-### 6. Aprimoramento e Restauração de Imagens (`enhance`)
-Executa desinclinação automática (*deskew*) e eliminação de sombras de lombada nas páginas renderizadas:
-```powershell
-.venv\Scripts\python.exe cli.py enhance <slug> --deskew --clean
-```
-
-### 7. Extração de Figuras Incorporadas (`extract-figures`)
-Extrai todas as imagens originais incorporadas no PDF sem perdas para `assets/figures/`:
-```powershell
-.venv\Scripts\python.exe cli.py extract-figures <slug>
-```
-
----
-
-## 📱 Motor Especializado Kindle (PDF Fluido & EPUB 3)
-
-Telas E-Ink de 6" e 6.8" (Kindle Paperwhite, Basic e Oasis) possuem requisitos ergonômicos específicos. O BookForge conta com o motor `core/engines/typst_kindle_builder.py`:
-
-- **Tipografia Fluida Nativa (10.5pt):** Elimina a necessidade de forçar 1 página do original em 1 página do Kindle. O texto flui continuamente com tamanho de fonte confortável e legível sem pinça/zoom.
-- **Proporção Áurea de Linha:** Largura de impressão de 89mm (após margens de 8mm) acomodando ~50 caracteres por linha, a faixa ideal recomendada pela tipografia clássica (Robert Bringhurst).
-- **Sem Quebras Artificiais:** Uma página densa de exercícios ou gramática divide-se naturalmente em 2 a 2.5 páginas Kindle.
-- **Topologia Limpa:** Zero cabeçalhos repetitivos ocupando espaço útil; apenas o número da página no rodapé à direita.
-- **EPUB 3 Refluxável:** Gera arquivos `.epub` padrão compatíveis com o serviço *Send to Kindle*, dicionário integrado, marcação de texto e modo noturno.
-- **Motor Matemático Semântico para Kindle:** Converte automaticamente marcação MathML e caracteres especiais para HTML5/CSS3 nativo (frações verticais estruturadas via `.bf-frac`, variáveis em itálico ASCII e símbolos universais), impedindo o surgimento de caixas de erro ("tofu" ▯) e frações cortadas em leitores KF8/AZW3.
-
----
-
-## 📁 Arquitetura do Repositório
+## Como Funciona o Modo Agêntico
 
 ```text
-books/
-├── cli.py                         # Interface de Linha de Comando central
-├── pyproject.toml                 # Configuração do projeto e dependências uv
-├── uv.lock                        # Lockfile determinístico de pacotes
-├── AGENTS.md                      # Agent Harness para agentes Gemini Flash
-├── README.md                      # Esta documentação mestre
-├── .gitignore                     # Filtros para ignorar saídas compiladas e temporários
-├── .agents/                       # Regras e habilidades para agentes de IA
-│   ├── rules/
-│   │   ├── editorial-design.md    # Regras de design editorial (LaTeX e Typst)
-│   │   └── image-enhancement.md   # Diretrizes de restauração e deskew
+init -> inspect --json -> plan -> batch next --json -> [IA escreve unidade]
+     -> check <unit> --json -> batch complete -> build --target all --json
+     -> validate --json
+```
+
+1. **Ingestão Automática (`inspect`):** classifica PDFs *scan rasterizado* vs *texto digital* e analisa EPUBs (spine, contagem de palavras, TOC, páginas em branco/duplicadas e figuras).
+2. **Fila Atômica de Micro-Lotes (`plan` / `batch`):** reserva lotes pequenos com *file lock* exclusivo para suportar **subagentes paralelos (`--worker`)**, renderiza PNGs (com *deskew*/limpeza opcional) ou extrai texto bruto sob demanda e devolve apenas os termos relevantes do glossário.
+3. **Validação Mecânica dos Guardrails (`check` / `validate`):** compila cada unidade isoladamente e bloqueia truncamento, prefixos artificiais, microfontes, chrome vazado, assets ausentes, XML inválido e Unicode matemático de Plano 1 no Kindle.
+4. **Saídas Multi-Formato Reais:** a partir de uma única fonte (`source/main.typ` + `templates/typst/theme.typ` ou `source/chapters/*.tex` + `templates/latex/`), gera edições efetivamente distintas:
+
+| Entregável em `dist/` | Geometria | Perfil |
+| :--- | :--- | :--- |
+| **`{Título} ({Autor}) - Screen.pdf`** | `185mm × 260mm` | Fundo creme `#FAF8F5`, `11pt`, links azuis, topo limpo |
+| **`{Título} ({Autor}) - Print-A4.pdf`** | `210mm × 297mm` (A4) | Fundo branco, medianiz `25/20mm`, `10.5pt`, links pretos |
+| **`{Título} ({Autor}) - Kindle.pdf`** | `105mm × 140mm` (3:4) | Alto contraste P&B E-Ink, `10.5pt` fluido sem microfontes |
+| **`{Título} ({Autor}) - Kindle.epub`** | Refluxável (EPUB 3) | `kindle.css`, frações `.bf-frac` (sem MathML/Plano 1) |
+| **`{Título} ({Autor}) - Kindle.azw3`** | KF8 nativo (Calibre) | Gerado automaticamente quando `ebook-convert` está instalado |
+
+---
+
+## Instalação Rápida
+
+Requisitos: **Python 3.12** gerenciado automaticamente via **`uv`**. LaTeX (`tectonic` ou `pdflatex`) e Calibre (`ebook-convert`) são opcionais.
+
+```powershell
+uv sync --python 3.12
+uv run bookforge doctor --json
+```
+
+### Teste Rápido com o Livro Modelo
+
+```powershell
+uv run bookforge check exemplo-livro-modelo --json
+uv run bookforge build exemplo-livro-modelo --target all --json
+uv run bookforge validate exemplo-livro-modelo --json
+```
+
+---
+
+## Comandos Principais da CLI (`bookforge`)
+
+Todos os comandos suportam `--json` (antes ou depois do subcomando) e retornam exit codes determinísticos (`0` sucesso, `1` erro operacional, `2` violação de guardrail/validação).
+
+```powershell
+# Diagnóstico e listagem
+uv run bookforge doctor --json
+uv run bookforge list --json
+uv run bookforge status <slug> --json
+
+# Inicialização, inspeção e planejamento
+uv run bookforge init <slug> --file "caminho/obra.pdf" --title "Título" --author "Autor" --engine typst --mode transcribe-image
+uv run bookforge inspect <slug> --json
+uv run bookforge plan <slug> --unit-type auto --page-offset 0 --json
+
+# Fila agêntica de micro-lotes (segura para subagentes paralelos)
+uv run bookforge batch next <slug> --size 4 --worker w1 --json
+uv run bookforge batch complete <slug> page_0001 page_0002 --json
+uv run bookforge batch release <slug> --worker w1 --json
+
+# Glossário atômico com filtragem por contexto
+uv run bookforge glossary list <slug> --json
+uv run bookforge glossary set <slug> "Learning Outcomes" "Objetivos de Aprendizagem" --json
+uv run bookforge glossary match <slug> --unit ch_0001 --json
+
+# Guardrails, compilação e validação final
+uv run bookforge check <slug> [unit_id] --json
+uv run bookforge build <slug> --target all --json
+uv run bookforge validate <slug> --json
+
+# Processamento de imagem e utilitários EPUB/AZW3
+uv run bookforge render-pages <slug> --start 1 --end 20 --dpi 160
+uv run bookforge enhance <slug> --deskew --clean --mode enhanced_grayscale
+uv run bookforge extract-figures <slug>
+uv run bookforge convert-azw3 <slug> [--sanitize-reflow]
+uv run bookforge sanitize-reflow <slug> [--output caminho.epub]
+
+# Transferência USB e sincronização de capas no Kindle
+uv run bookforge kindle send <slug> --drive E: --format both
+uv run bookforge kindle sync-covers --drive E:
+```
+
+---
+
+## Estrutura do Repositório
+
+```text
+zen_book/
+├── pyproject.toml                  # Pacote Hatchling src-layout, CLI `bookforge`, ruff, mypy, pytest
+├── AGENTS.md                       # Harness operacional e 10 Hard Guardrails
+├── .github/workflows/ci.yml        # ruff + mypy + pytest + smoke build
+├── .agents/
+│   ├── rules/                      # Diretrizes editoriais e de imagem
 │   └── skills/
-│       ├── translate-book/        # Skill operacional de tradução em micro-lotes
-│       └── image-book-remaster/   # Skill de transcrição de scans para vetor
-├── core/                          # Núcleo compartilhado reutilizável
-│   ├── templates/
-│   │   ├── latex/                 # Preâmbulos e templates LaTeX compartilhados
-│   │   ├── typst/                 # Design system e macros Typst compartilhadas
-│   │   ├── epub/                  # Folhas de estilo CSS semânticas para Kindle
-│   │   └── config/                # Modelos de configuração (book.yaml, glossary.json)
-│   ├── engines/                   # Motores de compilação (LaTeX, Typst, Kindle Fluido, EPUB)
-│   ├── image_pipeline/            # Processamento de imagem (deskew, binarização, extração)
-│   └── state_manager.py           # Gestão unificada de estado e manifesto
-└── library/                       # Obras organizadas (isolamento estrito)
-    ├── .gitkeep                   # Mantém a pasta library/ versionada
-    ├── exemplo-livro-modelo/      # Livro modelo de demonstração
-    └── <livros-locais>/           # Diretórios locais dos livros em processamento
-```
-
-### Estrutura Interna de Cada Livro (`library/<slug>/`):
-```text
-library/<book-slug>/
-├── book.yaml                      # Metadados: título, autor, motor (typst/latex), modo
-├── original/                      # Arquivo original intocado (PDF ou EPUB)
-├── assets/
-│   └── figures/                   # Ilustrações, fotos e gráficos extraídos em alta resolução
-├── intermediate/                  # PNGs temporários de páginas e dumps de OCR de apoio
-│   ├── page_images/
-│   └── ocr_raw/
-├── source/                        # Código-fonte modular (.typ ou .tex)
-│   ├── chapters/                  # Capítulos (.tex) OU
-│   ├── pages/                     # Páginas (.typ)
-│   └── main.typ / book-*.tex      # Arquivo mestre que importa os templates de core/
-├── state/                         # Controle de progresso
-│   ├── manifest.json              # Manifesto atômico de páginas e capítulos
-│   ├── PROGRESS.md                # Dashboard legível de progresso
-│   └── glossary.json              # Glossário terminológico da obra
-└── dist/                          # Entregáveis finais compilados (Screen, Print, Kindle)
+│       ├── convert-book/           # Orquestrador agêntico unificado (single e multi-agente)
+│       ├── image-book-remaster/    # Remasterização de scans em Typst vetorial
+│       └── translate-book/         # Tradução integral em micro-lotes
+├── templates/                      # Fonte única de templates
+│   ├── typst/{base,theme}.typ
+│   ├── latex/{preamble-base,template-screen,template-print-a4,template-kindle}.tex
+│   ├── epub/kindle.css
+│   └── config/{book,glossary}.template.*
+├── src/bookforge/
+│   ├── cli.py                      # CLI agent-first (--json, exit codes 0/1/2)
+│   ├── config.py                   # BookConfig, slug validation, nomes seguros no Windows
+│   ├── state.py                    # File lock atômico, BookManifest v2, Glossary, PROGRESS.md
+│   ├── ingest/                     # Inspector & Extractor para PDF e EPUB
+│   ├── workflow/                   # Planner, Batch Queue e Guardrails mecânicos
+│   ├── epub/                       # XHTML, math_kindle, EpubBuilder, reflow XML-safe, AZW3
+│   ├── engines/                    # Typst PDF/EPUB e LaTeX PDF/EPUB
+│   ├── imaging/                    # OpenCV Unicode-safe, deskew, clean, renderização PDF em lote
+│   └── kindle/                     # Detecção USB, capas PDF/EPUB/AZW3 e transferência
+├── library/
+│   └── exemplo-livro-modelo/       # Obra aberta de validação end-to-end
+└── tests/                          # Suíte completa pytest
 ```
 
 ---
 
-## 🛡️ Protocolo para Agentes de IA
+## Desenvolvimento e Testes
 
-Qualquer modificação ou extensão deste repositório por agentes de IA deve seguir rigorosamente o harness detalhado em [`AGENTS.md`](file:///c:/Projetos/books/AGENTS.md):
-- **Zero Omissão (`ZERO_TRUNCATION`):** Proibido resumir ou pular qualquer parágrafo ou exercício.
-- **Páginas Limpas (`CLEAN_PAGE_CHROME`):** Zero cabeçalhos repetitivos no PDF final; apenas número da página no canto inferior direito.
-- **Tipografia Fluida (`ZERO_MICROFONTS`):** Proibido comprimir páginas densas com fontes reduzidas no Kindle.
-- **Execução em Micro-Lotes (`MICRO_CHUNKED_EXECUTION`):** Processamento estritamente seção por seção para evitar estouro de contexto e erros de compilação.
+```powershell
+uv run ruff check src tests
+uv run mypy src
+uv run pytest -v
+```

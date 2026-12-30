@@ -1,1 +1,1 @@
-#import "../../../core/templates/typst/base-macros.typ": *
+#import "/templates/typst/theme.typ": *

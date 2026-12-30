@@ -2,5 +2,13 @@ slug: exemplo-livro-modelo
 title: Exemplo de Livro Modelo
 author: Equipe BookForge
 engine: typst
-mode: standard
-original_file: ""
+mode: transcribe-image
+original_file: ''
+language: pt-BR
+source_language: en
+isbn: ''
+publisher: ''
+edition: 1ª Edição
+kindle:
+  category: ''
+  asin: ''

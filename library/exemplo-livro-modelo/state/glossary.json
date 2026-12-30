@@ -1,6 +1,14 @@
 {
-  "termos": {
+  "project": "exemplo-livro-modelo",
+  "source_language": "en",
+  "target_language": "pt-BR",
+  "terms": {
     "BookForge": "Plataforma de editoração e conversão de livros",
     "Kindle": "Dispositivo leitor de livros digitais da Amazon"
+  },
+  "style_decisions": {
+    "punctuation": "pt-BR padrão com aspas tipográficas duplas",
+    "code_policy": "Nomes de variáveis, funções e comandos de terminal devem ser preservados sem tradução",
+    "small_caps": "Usar versaletes para nomes de autores em referências e citações"
   }
 }

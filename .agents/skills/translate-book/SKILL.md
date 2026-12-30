@@ -1,59 +1,39 @@
 ---
 name: translate-book
 description: >-
-  Pipeline determinístico otimizado para Gemini Flash para traduzir integralmente obras digitais
-  (PDF ou EPUB) em micro-lotes para LaTeX modular, gerando 4 saídas finais especializadas
-  (Screen PDF, Print A4, Kindle PDF e Kindle EPUB).
+  Pipeline agêntico determinístico para traduzir integralmente obras digitais (PDF ou EPUB)
+  em micro-lotes para LaTeX modular com glossário filtrado, validação automática e geração
+  de Screen PDF, Print A4, Kindle PDF, EPUB 3 e AZW3.
 ---
 
-# Skill: Tradução Integral e Diagramação Multi-Formato (`translate-book`)
+# Skill: Tradução Integral em Micro-Lotes (`translate-book`)
 
-Siga este procedimento passo a passo sempre que for requisitada a tradução de uma obra no BookForge.
-
----
-
-## Passo 1: Inicialização e Verificação de Estado
-
-1. Verifique se o livro está cadastrado na biblioteca:
+1. **Inicializar, inspecionar e planejar capítulos:**
    ```powershell
-   .venv\Scripts\python.exe cli.py status <slug>
+   uv run bookforge init <slug> --file "caminho/original.pdf" --title "Título" --author "Autor" --engine latex --mode translate --json
+   uv run bookforge inspect <slug> --json
+   uv run bookforge plan <slug> --unit-type chapter --json
+   uv run bookforge extract-figures <slug> --json
    ```
-2. Se for uma obra nova, inicialize via CLI:
+
+2. **Loop de tradução por capítulo/unidade:**
    ```powershell
-   .venv\Scripts\python.exe cli.py init <slug> --file "caminho/original.pdf" --engine latex --mode translate
+   uv run bookforge batch next <slug> --size 1 --worker tr-1 --json
    ```
-3. Consulte `library/<slug>/state/glossary.json` e padronize termos técnicos antes de iniciar a tradução dos capítulos.
+   - Leia `input_text` em `intermediate/text_raw/` e aplique rigorosamente `glossary_matches`.
+   - Registre novos termos em `uv run bookforge glossary set <slug> "<origem>" "<destino>" --json`.
+   - Escreva `output_file` (`source/chapters/XX.tex`) sem omitir parágrafos, sem prefixos `"Nota:"`, escapando `%`, `&`, `#`, `$`, `_` na prosa.
+   - Valide a unidade:
+     ```powershell
+     uv run bookforge check <slug> <unit_id> --json
+     ```
+   - Marque concluído:
+     ```powershell
+     uv run bookforge batch complete <slug> <unit_id> --json
+     ```
 
----
-
-## Passo 2: Tradução em Micro-Lotes (Seção por Seção)
-
-1. Para cada unidade pendente em `library/<slug>/state/manifest.json`:
-   - Traduza em blocos curtos de **1 seção ou no máximo 3 a 4 páginas por vez**.
-   - Na primeira seção do capítulo, crie `library/<slug>/source/chapters/XX-nome.tex` com `Overwrite: true`.
-   - Nas seções seguintes do mesmo capítulo, grave o conteúdo usando `write_file` com `Append: true`.
-2. Respeite os guardrails inegociáveis:
-   - Proibido resumir (`ZERO_TRUNCATION`).
-   - Proibido prefixos `"Nota:"` antes de títulos existentes.
-   - Escapar `%`, `&`, `#`, `$` e `_` no texto em prosa.
-   - Compatibilidade matemática com Kindle (`KINDLE_MATH_SAFETY`): usar frações e fórmulas limpas; o pipeline converte automaticamente para saídas semânticas seguras sem caracteres de Plano 1 não suportados por fontes nativas.
-
----
-
-## Passo 3: Compilação e Entrega das 4 Edições
-
-Após concluir as seções do capítulo, teste a compilação:
-```powershell
-.venv\Scripts\python.exe cli.py build <slug> --target all
-```
-Verifique se os entregáveis foram gerados em `library/<slug>/dist/`:
-- `<Título> (<Autor>) - Screen.pdf`
-- `<Título> (<Autor>) - Print-A4.pdf`
-- `<Título> (<Autor>) - Kindle.pdf`
-- `<Título> (<Autor>) - Kindle.epub`
-- `<Título> (<Autor>) - Kindle.azw3`
-
-Para enviar diretamente ao Kindle conectado via USB com injeção de capas:
-```powershell
-.venv\Scripts\python.exe cli.py send-kindle <slug> --format both
-```
+3. **Compilar e validar entregáveis:**
+   ```powershell
+   uv run bookforge build <slug> --target all --json
+   uv run bookforge validate <slug> --json
+   ```

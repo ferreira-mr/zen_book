@@ -1,15 +1,18 @@
 {
-  "slug": "exemplo-livro-modelo",
-  "title": "Exemplo de Livro Modelo",
-  "author": "Equipe BookForge",
-  "total_pages": 1,
-  "completed_pages": 1,
-  "pages": [
+  "schema_version": 2,
+  "unit_type": "page",
+  "page_offset": 0,
+  "units": [
     {
-      "page_num": 1,
+      "id": "page_0001",
+      "index": 1,
+      "book_page": 1,
+      "title": "Introdução",
+      "source_file": "source/pages/page_0001.typ",
       "status": "completed",
-      "file": "source/pages/page_0001.typ"
+      "worker": null,
+      "updated_at": "2026-12-29T00:00:00Z",
+      "note": ""
     }
-  ],
-  "chapters": []
+  ]
 }
