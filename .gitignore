@@ -1,11 +1,11 @@
 # ==============================================================================
-# ZenBook / BookForge .gitignore
+# BookForge .gitignore
 # ==============================================================================
 
 # --- Backup Legado ---
 archive_legacy/
 
-# --- Ambiente Virtual e Dependências Python ---
+# --- Ambiente Virtual, Caches e Builds Python ---
 .venv/
 env/
 venv/
@@ -15,6 +15,10 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+htmlcov/
+build/
+/dist/
 
 # --- Biblioteca Local de Livros (Workspace) ---
 library/*
@@ -28,17 +32,21 @@ original/
 !**/original/.gitkeep
 *.djvu
 
-# --- Arquivos Intermediários e Cache de Imagens ---
+# --- Arquivos Intermediários e Cache de Imagens / Texto ---
 intermediate/
 **/intermediate/*
 !**/intermediate/.gitkeep
 **/page_images/*
 **/ocr_raw/*
+**/text_raw/*
 _epub_staging/
 **/_epub_staging/
 
-# --- Entregáveis e Saídas Finais (PDFs, EPUBs compilados - Livros de Saída) ---
-dist/
+# --- Estado de Lock Local ---
+**/state/.manifest.lock
+**/state/.glossary.lock
+
+# --- Entregáveis e Saídas Finais (PDFs, EPUBs compilados) ---
 output/
 **/dist/*
 !**/dist/.gitkeep
@@ -63,6 +71,10 @@ output/
 *.idx
 *.ilg
 *.ind
+_bf_build_*
+**/_bf_build_*
+_bfepub_*
+**/_bfepub_*
 _kindle_build_temp.typ
 **/*_temp.typ
 test_*.typ
